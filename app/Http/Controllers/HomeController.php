@@ -9,6 +9,7 @@ use App\Models\Gallery;
 use App\Models\Sponsor;
 use App\Models\SiteSetting;
 use App\Models\TicketBooking;
+use App\Helpers\YouTubeHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -40,6 +41,16 @@ class HomeController extends Controller
         $hpVideoTitle = SiteSetting::value('hp_video_title');
         $hpVideoDescription = SiteSetting::value('hp_video_description');
 
+        // Sponsor video settings
+        $sponsorVideoVideoId = SiteSetting::value('sponsor_video_video_id');
+        $sponsorVideoYoutubeUrl = SiteSetting::value('sponsor_video_youtube_url');
+        $sponsorVideoEmbedUrl = null;
+
+        if (!empty($sponsorVideoVideoId)) {
+            $sponsorVideoEmbedUrl = YouTubeHelper::getEmbedUrl($sponsorVideoVideoId, true, true)
+                . '&controls=0&showinfo=0&iv_load_policy=3&disablekb=1&fs=0&loop=1&playlist=' . $sponsorVideoVideoId . '&enablejsapi=1';
+        }
+
         // Cek apakah user memiliki tiket Online yang sudah Lunas
         $hasOnlinePaidTicket = false;
         if (Auth::check()) {
@@ -67,7 +78,10 @@ class HomeController extends Controller
             'hpVideoEmbedUrl',
             'hpVideoYoutubeUrl',
             'hpVideoTitle',
-            'hpVideoDescription'
+            'hpVideoDescription',
+            'sponsorVideoVideoId',
+            'sponsorVideoEmbedUrl',
+            'sponsorVideoYoutubeUrl'
         ));
     }
 

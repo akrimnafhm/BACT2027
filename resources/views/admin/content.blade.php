@@ -57,7 +57,7 @@
 
         <!-- TAB NAVIGASI KONTEN (1 BARIS FULL-WIDTH, SAMA RATA) -->
         <div
-            class="bg-white rounded-2xl border border-gray-200 shadow-sm p-1.5 grid grid-cols-2 md:grid-cols-7 gap-1.5 w-full">
+            class="bg-white rounded-2xl border border-gray-200 shadow-sm p-1.5 grid grid-cols-2 md:grid-cols-8 gap-1.5 w-full">
             <button @click="activeTab = 'announcements'"
                 :class="activeTab === 'announcements' ? 'bg-[#FBE39D] text-[#E19404] font-extrabold shadow-sm' : 'text-gray-600 hover:bg-gray-100 font-semibold'"
                 class="w-full py-3 px-3 rounded-xl text-xs transition text-center justify-center">
@@ -86,6 +86,12 @@
                 :class="activeTab === 'sponsors' ? 'bg-[#FBE39D] text-[#E19404] font-extrabold shadow-sm' : 'text-gray-600 hover:bg-gray-100 font-semibold'"
                 class="w-full py-3 px-3 rounded-xl text-xs transition text-center justify-center">
                 Sponsor & Mitra
+            </button>
+
+            <button @click="activeTab = 'sponsor-video'"
+                :class="activeTab === 'sponsor-video' ? 'bg-[#FBE39D] text-[#E19404] font-extrabold shadow-sm' : 'text-gray-600 hover:bg-gray-100 font-semibold'"
+                class="w-full py-3 px-3 rounded-xl text-xs transition text-center justify-center">
+                Video Sponsor
             </button>
 
             <button @click="activeTab = 'livestream'"
@@ -534,6 +540,64 @@
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             PANEL TAB 5B: VIDEO SPONSOR
+             ========================================================= -->
+        <div x-show="activeTab === 'sponsor-video'" class="space-y-4" x-transition:enter="transition ease-out duration-200">
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                <div class="p-6 border-b border-gray-200">
+                    <h3 class="font-extrabold text-gray-900 text-base">Pengaturan Video Sponsor</h3>
+                    <p class="text-xs text-gray-400 mt-0.5">Video YouTube yang tampil di bawah logo sponsor pada halaman utama. Video diputar otomatis saat pengunjung mencapai bagian tersebut, tanpa kontrol dan tidak dapat diklik.</p>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <form action="{{ route('admin.sponsor-video.update') }}" method="POST" class="space-y-6">
+                        @csrf
+
+                        <!-- YouTube URL Input -->
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 uppercase mb-2">URL YouTube Video Sponsor</label>
+                            <input type="url"
+                                name="youtube_url"
+                                value="{{ $sponsorVideoYoutubeUrl }}"
+                                placeholder="Contoh: https://www.youtube.com/watch?v=VIDEO_ID atau https://youtu.be/VIDEO_ID"
+                                class="w-full px-4 py-3 text-sm border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-[#FBE39D] focus:border-[#E19404] bg-gray-50">
+                            @error('youtube_url')
+                                <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
+                            <p class="text-xs text-gray-400 mt-2">Kosongkan URL lalu simpan untuk menyembunyikan video (tidak ada ruang kosong di halaman utama). Format yang didukung: <code class="bg-gray-100 px-1.5 py-0.5 rounded text-[#E19404]">youtube.com/watch?v=...</code>, <code class="bg-gray-100 px-1.5 py-0.5 rounded text-[#E19404]">youtu.be/...</code>, <code class="bg-gray-100 px-1.5 py-0.5 rounded text-[#E19404]">youtube.com/embed/...</code>, <code class="bg-gray-100 px-1.5 py-0.5 rounded text-[#E19404]">youtube.com/shorts/...</code></p>
+                        </div>
+
+                        <!-- Preview Video ID -->
+                        @if($sponsorVideoVideoId)
+                            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-bold text-blue-800">Video ID Terdeteksi</span>
+                                    <span class="text-xs font-mono bg-white px-2 py-1 rounded border border-blue-200">{{ $sponsorVideoVideoId }}</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-blue-800">Thumbnail Preview</span>
+                                    <img src="https://img.youtube.com/vi/{{ $sponsorVideoVideoId }}/maxresdefault.jpg" alt="Thumbnail Video Sponsor" class="w-32 h-18 object-cover rounded border border-blue-200">
+                                </div>
+                            </div>
+                        @endif
+
+                        <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 leading-relaxed">
+                            Video diputar otomatis dalam kondisi <strong>muted</strong> (tanpa suara), dan berulang terus.
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
+                            <button type="submit"
+                                class="px-6 py-2.5 text-xs font-extrabold text-white bg-[#E19404] hover:bg-orange-600 rounded-xl shadow-sm transition">
+                                Simpan Perubahan
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>

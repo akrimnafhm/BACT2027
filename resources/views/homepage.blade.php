@@ -783,7 +783,7 @@
     <!-- =========================================================
          8. SEKSI SPONSOR & PARTNER
          ========================================================= -->
-    <section class="py-14 bg-white border-b border-gray-100">
+    <section class="py-14 bg-white">
         <div class="max-w-7xl mx-auto px-6 text-center">
             <p class="text-xs font-extrabold text-gray-400 uppercase tracking-widest mb-8">Sponsored by
             </p>
@@ -807,6 +807,43 @@
             </div>
         </div>
     </section>
+
+    <!-- =========================================================
+         8B. VIDEO SPONSOR (Autoplay saat masuk layar, tanpa kontrol)
+         ========================================================= -->
+    @php
+        $showSponsorVideo = !empty($sponsorVideoVideoId) && !empty($sponsorVideoEmbedUrl);
+    @endphp
+
+    @if($showSponsorVideo)
+        <section id="video-sponsor" class="py-10 bg-white">
+            <style>
+                .sponsor-video-wrapper iframe {
+                    position: absolute;
+                    inset: 0;
+                    width: 100% !important;
+                    height: 100% !important;
+                }
+            </style>
+            <div class="max-w-5xl mx-auto px-6">
+                <div class="sponsor-video-wrapper relative aspect-video w-full rounded-2xl overflow-hidden shadow-lg bg-black"
+                    data-video-id="{{ $sponsorVideoVideoId }}">
+                    <div id="sponsor-youtube-player" class="absolute inset-0 w-full h-full"></div>
+                    <div class="absolute inset-0 z-10" aria-hidden="true"></div>
+                    <button type="button" aria-label="Nyalakan suara"
+                        class="sponsor-video-mute absolute bottom-3 right-3 z-20 flex items-center justify-center gap-2 min-w-[8rem] px-3 py-2 rounded-full bg-[#234661] hover:bg-[#1a364b] text-white text-xs font-bold shadow-lg transition">
+                        <svg class="icon-muted w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+                        </svg>
+                        <svg class="icon-unmuted hidden w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+                        </svg>
+                        <span class="sponsor-mute-label">Suara Mati</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    @endif
 
     <!-- =========================================================
          9. FOOTER & MEDIA SOSIAL
@@ -892,6 +929,133 @@
             // Jalankan fungsi saat layar digulir (scroll) dan saat web pertama kali dimuat
             window.addEventListener('scroll', highlightNavigation);
             highlightNavigation();
+        });
+
+        // ==========================================
+        // D. VIDEO SPONSOR: AUTOPLAY SAAT MASUK VIEWPORT + TOGGLE SUARA
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const wrapper = document.querySelector('.sponsor-video-wrapper');
+            if (!wrapper) return;
+
+            const videoId = wrapper.dataset.videoId;
+            const playerMount = document.getElementById('sponsor-youtube-player');
+            const muteBtn = wrapper.querySelector('.sponsor-video-mute');
+            const mutedIcon = muteBtn.querySelector('.icon-muted');
+            const unmutedIcon = muteBtn.querySelector('.icon-unmuted');
+            const muteLabel = muteBtn.querySelector('.sponsor-mute-label');
+
+            let player = null;
+            let apiReady = false;
+            let shouldInit = false;
+            let isVisible = false;
+            let muted = true;
+
+            const updateMuteButton = () => {
+                mutedIcon.classList.toggle('hidden', !muted);
+                unmutedIcon.classList.toggle('hidden', muted);
+                muteLabel.textContent = muted ? 'Suara Mati' : 'Suara Aktif';
+                muteBtn.setAttribute('aria-label', muted ? 'Nyalakan suara' : 'Matikan suara');
+            };
+
+            const initPlayer = () => {
+                if (player || !window.YT || !window.YT.Player) return;
+                shouldInit = false;
+
+                player = new YT.Player(playerMount, {
+                    width: '100%',
+                    height: '100%',
+                    videoId: videoId,
+                    playerVars: {
+                        autoplay: 1,
+                        mute: 1,
+                        controls: 0,
+                        rel: 0,
+                        modestbranding: 1,
+                        playsinline: 1,
+                        loop: 1,
+                        playlist: videoId,
+                        iv_load_policy: 3,
+                        disablekb: 1,
+                        fs: 0,
+                        showinfo: 0
+                    },
+                    events: {
+                        onReady: (event) => {
+                            if (muted) {
+                                event.target.mute();
+                            } else {
+                                event.target.unMute();
+                            }
+                            updateMuteButton();
+                            if (isVisible) event.target.playVideo();
+                        },
+                        onStateChange: (event) => {
+                            if (event.data === YT.PlayerState.ENDED) {
+                                event.target.playVideo();
+                            }
+                        }
+                    }
+                });
+            };
+
+            const ensurePlayer = () => {
+                if (player) return;
+                if (apiReady) {
+                    initPlayer();
+                } else {
+                    shouldInit = true;
+                }
+            };
+
+            window.onYouTubeIframeAPIReady = () => {
+                apiReady = true;
+                if (shouldInit) initPlayer();
+            };
+
+            const tag = document.createElement('script');
+            tag.src = 'https://www.youtube.com/iframe_api';
+            document.head.appendChild(tag);
+
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        isVisible = entry.isIntersecting && entry.intersectionRatio >= 0.4;
+
+                        if (isVisible) {
+                            ensurePlayer();
+                            if (player && typeof player.playVideo === 'function') {
+                                player.playVideo();
+                            }
+                        } else if (player && typeof player.pauseVideo === 'function') {
+                            player.pauseVideo();
+                        }
+                    });
+                }, { threshold: [0, 0.4, 0.75] });
+
+                observer.observe(wrapper);
+            } else {
+                isVisible = true;
+                ensurePlayer();
+            }
+
+            muteBtn.addEventListener('click', () => {
+                ensurePlayer();
+                muted = !muted;
+
+                if (player && typeof player.mute === 'function') {
+                    if (muted) {
+                        player.mute();
+                    } else {
+                        player.unMute();
+                        if (typeof player.playVideo === 'function') player.playVideo();
+                    }
+                }
+
+                updateMuteButton();
+            });
+
+            updateMuteButton();
         });
     </script>
 

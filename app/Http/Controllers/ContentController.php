@@ -42,6 +42,11 @@ class ContentController extends Controller
         $hpVideoDescription = SiteSetting::value('hp_video_description');
         $hpVideoIsActive = SiteSetting::value('hp_video_is_active', '0') === '1';
 
+        // Sponsor video settings
+        $sponsorVideoYoutubeUrl = SiteSetting::value('sponsor_video_youtube_url');
+        $sponsorVideoVideoId = SiteSetting::value('sponsor_video_video_id');
+        $sponsorVideoEmbedUrl = SiteSetting::value('sponsor_video_embed_url');
+
         return view('admin.content', compact(
             'announcements',
             'speakers',
@@ -58,7 +63,10 @@ class ContentController extends Controller
             'hpVideoEmbedUrl',
             'hpVideoTitle',
             'hpVideoDescription',
-            'hpVideoIsActive'
+            'hpVideoIsActive',
+            'sponsorVideoYoutubeUrl',
+            'sponsorVideoVideoId',
+            'sponsorVideoEmbedUrl'
         ));
     }
 
@@ -703,6 +711,50 @@ class ContentController extends Controller
         );
 
         return back()->with('success', 'Pengaturan Video Beranda berhasil disimpan!');
+    }
+
+    /**
+     * Simpan/Update Video Sponsor yang tampil di bawah logo sponsor beranda.
+     * Video hanya tersimpan sebagai embed otomatis (autoplay, tanpa kontrol & tanpa tautan).
+     */
+    public function updateSponsorVideo(Request $request)
+    {
+        $request->validate([
+            'youtube_url' => 'nullable|string|max:500',
+        ]);
+
+        $videoId = null;
+        $embedUrl = null;
+
+        if ($request->filled('youtube_url')) {
+            $videoId = YouTubeHelper::extractVideoId($request->youtube_url);
+
+            if (! $videoId) {
+                return back()->withErrors([
+                    'youtube_url' => 'URL YouTube tidak valid. Gunakan format watch?v=, youtu.be/, embed/, atau shorts/.',
+                ])->withInput();
+            }
+
+            $embedUrl = YouTubeHelper::getEmbedUrl($videoId, true, true)
+                . '&controls=0&showinfo=0&iv_load_policy=3&disablekb=1&fs=0&loop=1&playlist=' . $videoId . '&enablejsapi=1';
+        }
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'sponsor_video_youtube_url'],
+            ['value' => $request->youtube_url ?? '']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'sponsor_video_video_id'],
+            ['value' => $videoId ?? '']
+        );
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'sponsor_video_embed_url'],
+            ['value' => $embedUrl ?? '']
+        );
+
+        return back()->with('success', 'Pengaturan Video Sponsor berhasil disimpan!');
     }
 
     /**

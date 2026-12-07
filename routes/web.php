@@ -213,6 +213,9 @@ Route::middleware(['auth', IsAdmin::class])->prefix('admin')->group(function () 
     // --- RUTE CRUD TAB 6B: VIDEO BERANDA ---
     Route::post('/content/homepage-video', [ContentController::class, 'updateHomepageVideo'])->name('admin.homepage-video.update');
 
+    // --- RUTE CRUD TAB 6C: VIDEO SPONSOR ---
+    Route::post('/content/sponsor-video', [ContentController::class, 'updateSponsorVideo'])->name('admin.sponsor-video.update');
+
     // =========================================================
     // 7. BROADCAST WA
     // 7. BROADCAST WA & 8. QR CHECK-IN
