@@ -443,7 +443,7 @@ class HotelBookingController extends Controller
                     'id' => (string) $user->id,
                     'name' => $reservation->guest_name ?: $user->name,
                     'email' => $reservation->guest_email ?: $user->email,
-                    'phone' => $reservation->guest_phone ?: $user->phone_number,
+                    'phone' => DokuApiService::formatPhone($reservation->guest_phone ?: $user->phone_number),
                     'country' => 'ID',
                 ],
             ];

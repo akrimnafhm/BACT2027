@@ -27,6 +27,31 @@ class DokuApiService
     }
 
     /**
+     * Format nomor telepon untuk payload `customer.phone` DOKU Checkout.
+     *
+     * DOKU mensyaratkan digit numerik murni tanpa simbol/spasi (maks 16 digit)
+     * dengan kode negara (mis. 6281234567890). Data asli di database tidak diubah.
+     */
+    public static function formatPhone(?string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $phone);
+
+        if ($digits === '' || $digits === null) {
+            return '';
+        }
+
+        if (str_starts_with($digits, '0')) {
+            $digits = '62'.substr($digits, 1);
+        } elseif (str_starts_with($digits, '620')) {
+            $digits = '62'.substr($digits, 3);
+        } elseif (str_starts_with($digits, '8')) {
+            $digits = '62'.$digits;
+        }
+
+        return substr($digits, 0, 16);
+    }
+
+    /**
      * Panggil Check Status API dan terjemahkan hasilnya menjadi outcome.
      *
      * Murni read-only terhadap data bisnis: tidak pernah menulis ke database.

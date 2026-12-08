@@ -73,9 +73,17 @@ class ProfileController extends Controller
         $canEditNik = ! $personalDataLocked || blank($user->nik);
         $canEditGender = ! $personalDataLocked || blank($user->gender);
 
+        // Bersihkan pemisah umum (+, spasi, -, titik, tanda kurung) agar input seperti
+        // "+62 812-3456-7890" tetap diterima dan tersimpan sebagai digit murni.
+        if ($request->has('phone_number')) {
+            $request->merge([
+                'phone_number' => preg_replace('/[\s\-\.\(\)\+]+/', '', (string) $request->input('phone_number')),
+            ]);
+        }
+
         // 1. Aturan validasi ketat (tanpa address & tanpa gelar)
         $rules = [
-            'phone_number' => 'required|string|max:20',
+            'phone_number' => ['required', 'string', 'regex:/^[0-9]{9,15}$/'],
         ];
 
         if ($canEditName) {
@@ -104,6 +112,7 @@ class ProfileController extends Controller
         $request->validate($rules, [
             'name.required' => 'Nama lengkap wajib diisi.',
             'phone_number.required' => 'Nomor WhatsApp wajib diisi.',
+            'phone_number.regex' => 'Nomor WhatsApp harus berupa angka 9–15 digit tanpa huruf atau simbol (contoh: 081234567890).',
             'nik.required' => 'NIK wajib diisi.',
             'nik.size' => 'NIK harus berjumlah persis 16 digit angka.',
             'nik.unique' => 'NIK ini sudah terdaftar pada akun lain.',
@@ -115,7 +124,8 @@ class ProfileController extends Controller
         ]);
 
         // 3. Jika nomor HP berubah, cabut status verifikasinya agar wajib verifikasi ulang
-        if ($user->phone_number !== $request->phone_number) {
+        $previousPhone = preg_replace('/[\s\-\.\(\)\+]+/', '', (string) $user->phone_number);
+        if ($previousPhone !== $request->phone_number) {
             $user->phone_verified_at = null;
         }
 
