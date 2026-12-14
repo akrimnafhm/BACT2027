@@ -569,10 +569,10 @@ class BookingController extends Controller
                 ],
                 'customer' => [
                     'id' => (string) $user->id,
-                    'name' => $booking->full_name,
+                    'name' => DokuApiService::formatName($booking->full_name),
                     'email' => $booking->gmail_account,
                     'phone' => DokuApiService::formatPhone($booking->whatsapp_number),
-                    'address' => $booking->institution_name.', '.$booking->institution_city,
+                    'address' => DokuApiService::formatAddress($booking->institution_name.', '.$booking->institution_city),
                     'country' => 'ID',
                 ],
             ];

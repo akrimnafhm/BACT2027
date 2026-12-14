@@ -52,6 +52,35 @@ class DokuApiService
     }
 
     /**
+     * Format nama pelanggan untuk payload `customer.name` DOKU Checkout.
+     *
+     * Menghapus simbol/tanda baca (mis. titik, koma, tanda kurung pada gelar
+     * medis seperti "dr. Mercy..., SpPK(K)") agar tidak ditolak channel ketat
+     * seperti DOKU e-Wallet / VA / PayLater. Data asli di DB tidak diubah.
+     */
+    public static function formatName(?string $name): string
+    {
+        $clean = preg_replace('/[^A-Za-z0-9\s]+/', ' ', (string) $name);
+        $clean = trim((string) preg_replace('/\s+/', ' ', (string) $clean));
+
+        return rtrim(substr($clean, 0, 50));
+    }
+
+    /**
+     * Format alamat pelanggan untuk payload `customer.address` DOKU Checkout.
+     *
+     * Menghapus simbol tak wajar, hanya menyisakan huruf, angka, spasi, koma,
+     * titik, dan strip, lalu membatasi maksimal 200 karakter.
+     */
+    public static function formatAddress(?string $address): string
+    {
+        $clean = preg_replace('/[^A-Za-z0-9\s,.\-]+/', ' ', (string) $address);
+        $clean = trim((string) preg_replace('/\s+/', ' ', (string) $clean));
+
+        return rtrim(substr($clean, 0, 200));
+    }
+
+    /**
      * Panggil Check Status API dan terjemahkan hasilnya menjadi outcome.
      *
      * Murni read-only terhadap data bisnis: tidak pernah menulis ke database.
