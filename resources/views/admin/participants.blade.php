@@ -18,6 +18,31 @@
     @php
         $tab            = $tab ?? 'peserta';
         $categoryOptions = ['Basic', 'Advanced', 'Basic-Advanced', 'Online', 'Workshop', 'Advanced-Workshop', 'Basic-Advanced + Workshop'];
+        $professions = [
+            'Dokter',
+            'Tenaga Teknologi Laboratorium Medik',
+            'Teknisi Pelayanan Darah',
+            'Dokter Spesialis Penyakit Dalam',
+            'Dokter Spesialis Anak',
+            'Dokter Spesialis Patologi Klinik',
+            'Tenaga Teknologi Laboratorium Medik Level 5',
+            'Tenaga Teknologi Laboratorium Medik Level 6',
+            'Teknisi Pelayanan Darah Level 5',
+            'Perawat Vokasi',
+            'Perawat Vokasi Level 5',
+            'Perawat Vokasi Level 6',
+            'Ners',
+            'Ners Spesialis Keperawatan Komunitas',
+            'Ners Spesialis Keperawatan Anak',
+            'Ners Spesialis Keperawatan Maternitas',
+            'Ners Spesialis Keperawatan Medikal Bedah',
+            'Ners Spesialis Keperawatan Geriatri',
+            'Ners Spesialis Keperawatan Jiwa',
+            'Ners Spesialis Keperawatan Onkologi',
+            'Ners Spesialis Keperawatan Kardiovaskuler',
+            'Ners Spesialis Keperawatan Gawat Darurat Kritis',
+            'Lainnya / Umum'
+        ];
         $baseQuery      = request()->query();
         unset($baseQuery['tab']);
     @endphp
@@ -490,33 +515,42 @@
                         <input type="email" name="gmail_account" id="edit_gmail_account" required placeholder="email@gmail.com" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">No WhatsApp <span class="text-red-500">*</span></label>
-                        <input type="text" name="whatsapp_number" id="edit_whatsapp_number" required placeholder="08123456789" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Email Plataran Sehat <span class="text-red-500">*</span></label>
+                        <input type="email" name="plataran_sehat_email" id="edit_plataran_sehat_email" required placeholder="Email terdaftar di Plataran Sehat Kemenkes" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">No WhatsApp <span class="text-red-500">*</span></label>
+                        <input type="text" name="whatsapp_number" id="edit_whatsapp_number" required placeholder="08123456789" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
+                    </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">NIK (16 Digit) <span class="text-red-500">*</span></label>
                         <input type="text" name="nik" id="edit_nik" required maxlength="16" placeholder="34040..." class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Profesi Medis <span class="text-red-500">*</span></label>
-                        <input type="text" name="profession" id="edit_profession" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
-                    </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Profesi Medis <span class="text-red-500">*</span></label>
+                        <select name="profession" id="edit_profession" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl bg-white cursor-pointer">
+                            <option value="" disabled selected>-- Pilih Profesi Sesuai SKP --</option>
+                            @foreach($professions as $prof)
+                                <option value="{{ $prof }}">{{ $prof }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Instansi / RS <span class="text-red-500">*</span></label>
                         <input type="text" name="institution_name" id="edit_institution_name" required placeholder="RSUD Dr. Soetomo" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
                     </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Provinsi Instansi <span class="text-red-500">*</span></label>
                         <select id="edit_provinsi" name="institution_province" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl bg-white cursor-pointer">
                             <option value="">-- Pilih Provinsi --</option>
                         </select>
                     </div>
-                </div>
-                <div class="grid grid-cols-1 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Kabupaten / Kota Instansi <span class="text-red-500">*</span></label>
                         <select id="edit_kabupaten" name="institution_city" required disabled class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl bg-white cursor-pointer disabled:bg-gray-100 disabled:cursor-not-allowed">
@@ -604,33 +638,42 @@
                         <input type="email" name="gmail_account" required placeholder="email@gmail.com" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">No WhatsApp <span class="text-red-500">*</span></label>
-                        <input type="text" name="whatsapp_number" required placeholder="08123456789" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Email Plataran Sehat <span class="text-red-500">*</span></label>
+                        <input type="email" name="plataran_sehat_email" required placeholder="Email terdaftar di Plataran Sehat Kemenkes" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">No WhatsApp <span class="text-red-500">*</span></label>
+                        <input type="text" name="whatsapp_number" required placeholder="08123456789" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
+                    </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">NIK (16 Digit) <span class="text-red-500">*</span></label>
                         <input type="text" name="nik" required maxlength="16" placeholder="34040..." class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
                     </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Profesi Medis <span class="text-red-500">*</span></label>
-                        <input type="text" name="profession" required value="Dokter" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
+                        <select name="profession" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl bg-white cursor-pointer">
+                            <option value="" disabled selected>-- Pilih Profesi Sesuai SKP --</option>
+                            @foreach($professions as $prof)
+                                <option value="{{ $prof }}" {{ old('profession') == $prof ? 'selected' : '' }}>{{ $prof }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Instansi / RS <span class="text-red-500">*</span></label>
+                        <input type="text" name="institution_name" required placeholder="RSUD Dr. Soetomo" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Instansi / RS <span class="text-red-500">*</span></label>
-                    <input type="text" name="institution_name" required placeholder="RSUD Dr. Soetomo" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Provinsi Instansi <span class="text-red-500">*</span></label>
-                    <select id="m_provinsi" name="institution_province" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl bg-white cursor-pointer">
-                        <option value="">-- Pilih Provinsi --</option>
-                    </select>
-                </div>
-            </div>
-            <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Provinsi Instansi <span class="text-red-500">*</span></label>
+                        <select id="m_provinsi" name="institution_province" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl bg-white cursor-pointer">
+                            <option value="">-- Pilih Provinsi --</option>
+                        </select>
+                    </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Kabupaten / Kota Instansi <span class="text-red-500">*</span></label>
                         <select id="m_kabupaten" name="institution_city" required disabled class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl bg-white cursor-pointer disabled:bg-gray-100 disabled:cursor-not-allowed">
@@ -791,9 +834,18 @@
             document.getElementById('edit_full_name').value = item.full_name;
             document.getElementById('edit_name_with_title').value = item.name_with_title || item.full_name;
             document.getElementById('edit_gmail_account').value = item.gmail_account || '';
+            document.getElementById('edit_plataran_sehat_email').value = item.plataran_sehat_email || item.gmail_account || '';
             document.getElementById('edit_whatsapp_number').value = item.whatsapp_number;
             document.getElementById('edit_nik').value = item.nik || '';
-            document.getElementById('edit_profession').value = item.profession || '';
+            const editProfession = document.getElementById('edit_profession');
+            const professionValue = item.profession || '';
+            if (professionValue && !Array.from(editProfession.options).some(opt => opt.value === professionValue)) {
+                const fallbackOption = document.createElement('option');
+                fallbackOption.value = professionValue;
+                fallbackOption.textContent = professionValue;
+                editProfession.appendChild(fallbackOption);
+            }
+            editProfession.value = professionValue;
             document.getElementById('edit_institution_name').value = item.institution_name || '';
             document.getElementById('edit_notes').value = item.notes || '';
             document.getElementById('edit_notes_stamp').textContent = item.notes_updated_at ? 'Catatan terakhir diubah: ' + item.notes_updated_at : '';

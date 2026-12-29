@@ -799,6 +799,7 @@ class AdminController extends Controller
             'full_name' => 'required|string|max:255',
             'name_with_title' => 'required|string|max:255',
             'gmail_account' => 'required|email|max:255',
+            'plataran_sehat_email' => 'required|email|max:255',
             'whatsapp_number' => 'required|string|max:25',
             'nik' => 'required|string|max:20',
             'profession' => 'required|string|max:100',
@@ -815,6 +816,7 @@ class AdminController extends Controller
         $booking->full_name = $request->full_name;
         $booking->name_with_title = $request->name_with_title;
         $booking->gmail_account = $request->gmail_account;
+        $booking->plataran_sehat_email = $request->plataran_sehat_email;
         $booking->whatsapp_number = $request->whatsapp_number;
         $booking->nik = $request->nik;
         $booking->profession = $request->profession;
@@ -1225,6 +1227,7 @@ class AdminController extends Controller
             'full_name' => 'required|string|max:255',
             'name_with_title' => 'required|string|max:255',
             'gmail_account' => 'required|email|max:255',
+            'plataran_sehat_email' => 'required|email|max:255',
             'whatsapp_number' => 'required|string|max:25',
             'nik' => 'required|string|max:20',
             'institution_name' => 'required|string|max:255',
